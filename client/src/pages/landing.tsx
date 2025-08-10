@@ -1,11 +1,10 @@
+
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
 export default function Landing() {
-  const [userType, setUserType] = useState<"business" | "customer" | null>(null);
-
   const handleLogin = () => {
     window.location.href = "/api/login";
   };
@@ -33,16 +32,16 @@ export default function Landing() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center mb-16">
           <Badge variant="secondary" className="mb-4">
-            Referral Management Platform
+            SMS-Driven Referral Management
           </Badge>
           <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
-            Turn Your Customers Into 
-            <span className="text-primary"> Brand Ambassadors</span>
+            Grow Your Retail Business with 
+            <span className="text-primary"> Smart SMS Referrals</span>
           </h1>
           <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
-            Empower your offline retail business with a powerful referral system. 
-            Reward customers with points, send personalized SMS coupons, and track 
-            every referral to grow your business exponentially.
+            Transform your offline retail customers into brand ambassadors with automated SMS-driven 
+            referral tracking. Reward purchases with points, send personalized offers, and boost 
+            sales without any customer app or login required.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button onClick={handleLogin} size="lg" className="bg-primary hover:bg-blue-700">
@@ -56,13 +55,13 @@ export default function Landing() {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-6">
               <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-share-alt text-primary text-xl"></i>
+                <i className="fas fa-mobile-alt text-primary text-xl"></i>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Smart Referral System
+                SMS-Only Customer Experience
               </h3>
               <p className="text-gray-600">
-                Generate unique referral codes for each customer and track their performance with detailed analytics.
+                Your customers never need to download apps or create accounts. Everything happens through simple SMS messages.
               </p>
             </CardContent>
           </Card>
@@ -73,10 +72,10 @@ export default function Landing() {
                 <i className="fas fa-coins text-secondary text-xl"></i>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Points & Rewards
+                Automatic Points Tracking
               </h3>
               <p className="text-gray-600">
-                Reward customers with points for successful referrals and let them redeem personalized offers.
+                Track purchases and referrals automatically. Award points and send balance updates via SMS instantly.
               </p>
             </CardContent>
           </Card>
@@ -84,13 +83,13 @@ export default function Landing() {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-6">
               <div className="w-12 h-12 bg-accent/10 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-sms text-accent text-xl"></i>
+                <i className="fas fa-share-alt text-accent text-xl"></i>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                SMS Integration
+                Smart Referral Codes
               </h3>
               <p className="text-gray-600">
-                Send coupon codes and promotional messages directly to customers via SMS campaigns.
+                Generate unique referral codes for each customer and track referral performance automatically.
               </p>
             </CardContent>
           </Card>
@@ -104,7 +103,7 @@ export default function Landing() {
                 Real-time Analytics
               </h3>
               <p className="text-gray-600">
-                Track referral performance, conversion rates, and revenue generated from your referral program.
+                Track referral performance, conversion rates, and revenue generated from your SMS referral program.
               </p>
             </CardContent>
           </Card>
@@ -112,13 +111,13 @@ export default function Landing() {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-6">
               <div className="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-users text-pink-600 text-xl"></i>
+                <i className="fas fa-tags text-pink-600 text-xl"></i>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Customer Management
+                Automated Offers & Coupons
               </h3>
               <p className="text-gray-600">
-                Manage customer profiles, track their tier status, and view their complete referral history.
+                Create offers, send SMS coupons automatically, and let customers redeem rewards seamlessly.
               </p>
             </CardContent>
           </Card>
@@ -126,91 +125,83 @@ export default function Landing() {
           <Card className="border-0 shadow-sm">
             <CardContent className="p-6">
               <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <i className="fas fa-mobile-alt text-green-600 text-xl"></i>
+                <i className="fas fa-store text-green-600 text-xl"></i>
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                Mobile Optimized
+                Retail-First Design
               </h3>
               <p className="text-gray-600">
-                Perfect experience for customers on mobile devices to share referrals and track rewards.
+                Built specifically for offline retail businesses. No complicated setup, just simple SMS-driven growth.
               </p>
             </CardContent>
           </Card>
         </div>
 
-        {/* User Type Selection */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+        {/* How It Works */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8 mb-16">
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Choose Your Experience
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+              How It Works
             </h2>
             <p className="text-gray-600">
-              Are you a business owner or a customer looking to earn rewards?
+              Simple 3-step process to turn your customers into referral champions
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card 
-              className={`cursor-pointer transition-all border-2 ${
-                userType === "business" ? "border-primary bg-primary/5" : "border-gray-200 hover:border-gray-300"
-              }`}
-              onClick={() => setUserType("business")}
-            >
-              <CardContent className="p-6 text-center">
-                <div className="w-16 h-16 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-store text-primary text-2xl"></i>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Business Owner
-                </h3>
-                <p className="text-gray-600 mb-4">
-                  Set up referral programs, create offers, manage customers, and track performance analytics.
-                </p>
-                <ul className="text-sm text-gray-500 space-y-1">
-                  <li>• Create and manage offers</li>
-                  <li>• Track referral analytics</li>
-                  <li>• Send SMS campaigns</li>
-                  <li>• Manage customer rewards</li>
-                </ul>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl font-bold text-primary">1</span>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Customer Makes Purchase
+              </h3>
+              <p className="text-gray-600">
+                When a customer buys something, input their phone number and purchase amount into our system.
+              </p>
+            </div>
 
-            <Card 
-              className={`cursor-pointer transition-all border-2 ${
-                userType === "customer" ? "border-primary bg-primary/5" : "border-gray-200 hover:border-gray-300"
-              }`}
-              onClick={() => setUserType("customer")}
-            >
-              <CardContent className="p-6 text-center">
-                <div className="w-16 h-16 bg-secondary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <i className="fas fa-user text-secondary text-2xl"></i>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  Customer
-                </h3>
-                <p className="text-gray-600 mb-4">
-                  Refer friends, earn points, redeem rewards, and track your referral performance.
-                </p>
-                <ul className="text-sm text-gray-500 space-y-1">
-                  <li>• Share referral codes</li>
-                  <li>• Earn points for referrals</li>
-                  <li>• Redeem exclusive offers</li>
-                  <li>• Track reward progress</li>
-                </ul>
-              </CardContent>
-            </Card>
-          </div>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl font-bold text-secondary">2</span>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Automatic SMS & Points
+              </h3>
+              <p className="text-gray-600">
+                Customer receives SMS with points earned, referral code, and available offers automatically.
+              </p>
+            </div>
 
-          <div className="text-center mt-8">
-            <Button 
-              onClick={handleLogin} 
-              size="lg" 
-              className="bg-primary hover:bg-blue-700"
-              disabled={!userType}
-            >
-              {userType ? `Continue as ${userType === "business" ? "Business" : "Customer"}` : "Select an option above"}
-            </Button>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl font-bold text-accent">3</span>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Referrals & Growth
+              </h3>
+              <p className="text-gray-600">
+                Customers share their codes, bring new customers, and redeem rewards - all through SMS.
+              </p>
+            </div>
           </div>
+        </div>
+
+        {/* CTA Section */}
+        <div className="bg-gradient-to-r from-primary to-secondary rounded-2xl p-8 text-white text-center">
+          <h2 className="text-2xl font-bold mb-4">
+            Ready to Grow Your Retail Business?
+          </h2>
+          <p className="text-blue-100 mb-6 max-w-2xl mx-auto">
+            Join hundreds of retail businesses using SMS-driven referrals to increase customer retention and drive new sales.
+          </p>
+          <Button 
+            onClick={handleLogin} 
+            size="lg" 
+            className="bg-white text-primary hover:bg-gray-100"
+          >
+            Start Your Free Trial Today
+          </Button>
         </div>
       </div>
     </div>
