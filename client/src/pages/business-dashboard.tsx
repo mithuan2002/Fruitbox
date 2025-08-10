@@ -7,8 +7,8 @@ import Navigation from "@/components/navigation";
 import Sidebar from "@/components/business/sidebar";
 import StatsCard from "@/components/business/stats-card";
 import RecentReferrals from "@/components/business/recent-referrals";
-import CreateOfferForm from "@/components/business/create-offer-form";
-import SmsCampaignForm from "@/components/business/sms-campaign-form";
+import { Button } from "@/components/ui/button";
+
 
 export default function BusinessDashboard() {
   const { toast } = useToast();
@@ -99,8 +99,28 @@ export default function BusinessDashboard() {
 
         <div className="ml-64 flex-1 p-8">
           <div className="mb-8">
-            <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-            <p className="text-gray-600">Manage your referral program and track performance</p>
+            <div className="flex justify-between items-center">
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+                <p className="text-gray-600">Manage your referral program and track performance</p>
+              </div>
+              <div className="flex gap-3">
+                <Button 
+                  onClick={() => window.location.href = '/offers'}
+                  className="bg-primary hover:bg-blue-700"
+                >
+                  <i className="fas fa-tags mr-2"></i>
+                  Create Offer
+                </Button>
+                <Button 
+                  onClick={() => window.location.href = '/offers'}
+                  className="bg-secondary hover:bg-green-700"
+                >
+                  <i className="fas fa-sms mr-2"></i>
+                  Send SMS
+                </Button>
+              </div>
+            </div>
           </div>
 
           {/* Stats Overview */}
@@ -139,16 +159,9 @@ export default function BusinessDashboard() {
             />
           </div>
 
-          {/* Main Content Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-2">
-              <RecentReferrals referrals={referrals || []} loading={referralsLoading} />
-            </div>
-
-            <div className="space-y-6">
-              <CreateOfferForm />
-              <SmsCampaignForm />
-            </div>
+          {/* Main Content */}
+          <div className="grid grid-cols-1 gap-8">
+            <RecentReferrals referrals={referrals || []} loading={referralsLoading} />
           </div>
         </div>
       </div>

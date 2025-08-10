@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function Offers() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -26,6 +27,12 @@ export default function Offers() {
     discountType: "percentage",
     discountValue: "",
     pointsRequired: "",
+  });
+
+  const [smsFormData, setSmsFormData] = useState({
+    name: "",
+    message: "",
+    recipientType: "all",
   });
 
   const { data: offers, isLoading: offersLoading } = useQuery({
@@ -65,9 +72,38 @@ export default function Offers() {
     },
   });
 
+  const sendCampaignMutation = useMutation({
+    mutationFn: async (data: typeof smsFormData) => {
+      await apiRequest("POST", "/api/sms-campaigns", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Campaign Sent",
+        description: "SMS campaign sent successfully!",
+      });
+      setSmsFormData({
+        name: "",
+        message: "",
+        recipientType: "all",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send SMS campaign",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     createOfferMutation.mutate(formData);
+  };
+
+  const handleSmsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    sendCampaignMutation.mutate(smsFormData);
   };
 
   if (isLoading || offersLoading) {
@@ -92,23 +128,30 @@ export default function Offers() {
         
         <div className="ml-64 flex-1 p-8">
           <div className="mb-8">
-            <div className="flex justify-between items-center">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Offers & Rewards</h1>
-                <p className="text-gray-600">Create and manage point-based rewards for customers</p>
-              </div>
-              <Button 
-                onClick={() => setShowCreateForm(!showCreateForm)}
-                className="bg-primary hover:bg-blue-700"
-              >
-                <i className="fas fa-plus mr-2"></i>
-                Create Offer
-              </Button>
-            </div>
+            <h1 className="text-2xl font-bold text-gray-900">Offers & SMS Campaigns</h1>
+            <p className="text-gray-600">Create offers and send SMS campaigns to customers</p>
           </div>
 
-          {/* Create Offer Form */}
-          {showCreateForm && (
+          <Tabs defaultValue="offers" className="space-y-6">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="offers">Offers & Rewards</TabsTrigger>
+              <TabsTrigger value="sms">SMS Campaigns</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="offers" className="space-y-6">
+
+          <div className="flex justify-end">
+                <Button 
+                  onClick={() => setShowCreateForm(!showCreateForm)}
+                  className="bg-primary hover:bg-blue-700"
+                >
+                  <i className="fas fa-plus mr-2"></i>
+                  Create Offer
+                </Button>
+              </div>
+
+              {/* Create Offer Form */}
+              {showCreateForm && (
             <Card className="mb-8 bg-white shadow-sm border border-gray-200">
               <CardHeader>
                 <CardTitle className="text-lg font-semibold text-gray-900">Create New Offer</CardTitle>
@@ -271,6 +314,68 @@ export default function Offers() {
               </Button>
             </div>
           )}
+            </TabsContent>
+
+            <TabsContent value="sms" className="space-y-6">
+              {/* SMS Campaign Form */}
+              <Card className="bg-white shadow-sm border border-gray-200">
+                <CardHeader>
+                  <CardTitle className="text-lg font-semibold text-gray-900">Send SMS Campaign</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleSmsSubmit} className="space-y-4">
+                    <div>
+                      <Label htmlFor="campaignName">Campaign Name *</Label>
+                      <Input
+                        id="campaignName"
+                        value={smsFormData.name}
+                        onChange={(e) => setSmsFormData({ ...smsFormData, name: e.target.value })}
+                        placeholder="Holiday Special Campaign"
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="recipients">Recipients</Label>
+                      <Select 
+                        value={smsFormData.recipientType} 
+                        onValueChange={(value) => setSmsFormData({ ...smsFormData, recipientType: value })}
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Customers</SelectItem>
+                          <SelectItem value="top_referrers">Top Referrers</SelectItem>
+                          <SelectItem value="new_customers">New Customers</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="message">Message *</Label>
+                      <Textarea
+                        id="message"
+                        value={smsFormData.message}
+                        onChange={(e) => setSmsFormData({ ...smsFormData, message: e.target.value })}
+                        placeholder="Hi! We have a special offer just for you..."
+                        rows={4}
+                        required
+                      />
+                    </div>
+
+                    <Button 
+                      type="submit" 
+                      className="bg-secondary hover:bg-green-700"
+                      disabled={sendCampaignMutation.isPending}
+                    >
+                      {sendCampaignMutation.isPending ? "Sending..." : "Send Campaign"}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
     </div>
