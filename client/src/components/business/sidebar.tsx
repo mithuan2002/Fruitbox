@@ -1,16 +1,21 @@
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const menuItems = [
-  { id: "dashboard", label: "Dashboard", icon: "fas fa-chart-line", active: true },
-  { id: "customers", label: "Customers", icon: "fas fa-users" },
-  { id: "offers", label: "Offers & Coupons", icon: "fas fa-tags" },
-  { id: "referrals", label: "Referrals", icon: "fas fa-share-alt" },
-  { id: "settings", label: "Settings", icon: "fas fa-cog" },
+  { id: "dashboard", label: "Dashboard", icon: "fas fa-chart-line", path: "/" },
+  { id: "customers", label: "Customers", icon: "fas fa-users", path: "/customers" },
+  { id: "offers", label: "Offers & Rewards", icon: "fas fa-tags", path: "/offers" },
+  { id: "referrals", label: "Referrals", icon: "fas fa-share-alt", path: "/referrals" },
+  { id: "settings", label: "Settings", icon: "fas fa-cog", path: "/settings" },
 ];
 
-export default function Sidebar() {
-  const [activeItem, setActiveItem] = useState("dashboard");
+interface SidebarProps {
+  activeItem?: string;
+}
+
+export default function Sidebar({ activeItem = "dashboard" }: SidebarProps) {
+  const handleNavigation = (path: string) => {
+    window.location.href = path;
+  };
 
   return (
     <div className="fixed inset-y-0 left-0 w-64 bg-white shadow-lg border-r border-gray-200 pt-16 z-40">
@@ -19,10 +24,10 @@ export default function Sidebar() {
           {menuItems.map((item) => (
             <button
               key={item.id}
-              onClick={() => setActiveItem(item.id)}
+              onClick={() => handleNavigation(item.path)}
               className={cn(
                 "w-full text-left px-3 py-2 rounded-lg text-sm font-medium flex items-center space-x-3 transition-colors",
-                activeItem === item.id || item.active
+                activeItem === item.id
                   ? "bg-primary text-white"
                   : "text-gray-600 hover:bg-gray-100"
               )}

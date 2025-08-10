@@ -89,7 +89,7 @@ export default function BusinessDashboard() {
       <Navigation userType="business" />
       
       <div className="flex">
-        <Sidebar />
+        <Sidebar activeItem="dashboard" />
         
         <div className="ml-64 flex-1 p-8">
           <div className="mb-8">

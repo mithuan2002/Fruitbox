@@ -8,11 +8,15 @@ import { useQuery } from "@tanstack/react-query";
 import Landing from "@/pages/landing";
 import BusinessDashboard from "@/pages/business-dashboard";
 import BusinessSetup from "@/pages/business-setup";
+import Customers from "@/pages/customers";
+import Offers from "@/pages/offers";
+import Referrals from "@/pages/referrals";
+import Settings from "@/pages/settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   const { user, isAuthenticated, isLoading } = useAuth();
-  
+
   // Check if user has a business profile
   const { data: businessProfile, isLoading: isLoadingBusiness } = useQuery({
     queryKey: ["/api/business/profile"],
@@ -37,10 +41,15 @@ function Router() {
     <Switch>
       {!isAuthenticated ? (
         <Route path="/" component={Landing} />
-      ) : businessProfile ? (
-        <Route path="/" component={BusinessDashboard} />
       ) : (
-        <Route path="/" component={BusinessSetup} />
+        <>
+          <Route path="/" component={BusinessDashboard} />
+          <Route path="/business/setup" component={BusinessSetup} />
+          <Route path="/customers" component={Customers} />
+          <Route path="/offers" component={Offers} />
+          <Route path="/referrals" component={Referrals} />
+          <Route path="/settings" component={Settings} />
+        </>
       )}
       <Route component={NotFound} />
     </Switch>
