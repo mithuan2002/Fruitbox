@@ -5,14 +5,24 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
-import Landing from "@/pages/landing";
-import BusinessDashboard from "@/pages/business-dashboard";
-import BusinessSetup from "@/pages/business-setup";
-import Customers from "@/pages/customers";
-import Offers from "@/pages/offers";
-import Referrals from "@/pages/referrals";
-import Settings from "@/pages/settings";
-import NotFound from "@/pages/not-found";
+import { lazy, Suspense } from "react";
+
+// Lazy load all pages
+const Landing = lazy(() => import("@/pages/landing"));
+const BusinessDashboard = lazy(() => import("@/pages/business-dashboard"));
+const BusinessSetup = lazy(() => import("@/pages/business-setup"));
+const Customers = lazy(() => import("@/pages/customers"));
+const Offers = lazy(() => import("@/pages/offers"));
+const Referrals = lazy(() => import("@/pages/referrals"));
+const Settings = lazy(() => import("@/pages/settings"));
+const NotFound = lazy(() => import("@/pages/not-found"));
+
+// Lightweight loading component
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+  </div>
+);
 
 function Router() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -38,21 +48,23 @@ function Router() {
   }
 
   return (
-    <Switch>
-      {!isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
-        <>
-          <Route path="/" component={BusinessDashboard} />
-          <Route path="/business/setup" component={BusinessSetup} />
-          <Route path="/customers" component={Customers} />
-          <Route path="/offers" component={Offers} />
-          <Route path="/referrals" component={Referrals} />
-          <Route path="/settings" component={Settings} />
-        </>
-      )}
-      <Route component={NotFound} />
-    </Switch>
+    <Suspense fallback={<PageLoader />}>
+      <Switch>
+        {!isAuthenticated ? (
+          <Route path="/" component={Landing} />
+        ) : (
+          <>
+            <Route path="/" component={BusinessDashboard} />
+            <Route path="/business/setup" component={BusinessSetup} />
+            <Route path="/customers" component={Customers} />
+            <Route path="/offers" component={Offers} />
+            <Route path="/referrals" component={Referrals} />
+            <Route path="/settings" component={Settings} />
+          </>
+        )}
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }
 

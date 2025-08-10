@@ -16,17 +16,23 @@ export default function BusinessDashboard() {
 
   const { data: businessProfile, isLoading: businessLoading } = useQuery({
     queryKey: ["/api/business/profile"],
+    enabled: isAuthenticated,
     retry: false,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
   const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ["/api/business/stats"],
+    enabled: isAuthenticated && !!businessProfile,
     retry: false,
+    staleTime: 2 * 60 * 1000, // 2 minutes
   });
 
   const { data: referrals, isLoading: referralsLoading } = useQuery({
     queryKey: ["/api/business/referrals"],
+    enabled: isAuthenticated && !!businessProfile,
     retry: false,
+    staleTime: 1 * 60 * 1000, // 1 minute
   });
 
   // Handle unauthorized errors
@@ -87,10 +93,10 @@ export default function BusinessDashboard() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Navigation userType="business" />
-      
+
       <div className="flex">
         <Sidebar activeItem="dashboard" />
-        
+
         <div className="ml-64 flex-1 p-8">
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>

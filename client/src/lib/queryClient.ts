@@ -44,14 +44,33 @@ export const getQueryFn: <T>(options: {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      queryFn: getQueryFn({ on401: "throw" }),
-      refetchInterval: false,
+      queryFn: async ({ queryKey }) => {
+        const response = await fetch(queryKey[0] as string, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          if (response.status >= 500) {
+            throw new Error(`${response.status}: ${response.statusText}`);
+          }
+
+          throw new Error(`${response.status}: ${response.statusText}`);
+        }
+
+        return response.json();
+      },
+      staleTime: 30 * 1000, // 30 seconds default
+      gcTime: 5 * 60 * 1000, // 5 minutes cache
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      retry: false,
+      refetchOnMount: false,
+      retry: 1,
     },
     mutations: {
-      retry: false,
+      retry: 1,
     },
   },
 });
