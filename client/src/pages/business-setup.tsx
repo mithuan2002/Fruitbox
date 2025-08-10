@@ -10,7 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function BusinessSetup() {
   const [formData, setFormData] = useState({
-    businessName: "",
+    name: "",
     businessType: "",
     phone: "",
     address: "",
@@ -82,11 +82,11 @@ export default function BusinessSetup() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label htmlFor="businessName">Business Name *</Label>
+              <Label htmlFor="name">Business Name *</Label>
               <Input
-                id="businessName"
-                name="businessName"
-                value={formData.businessName}
+                id="name"
+                name="name"
+                value={formData.name}
                 onChange={handleChange}
                 required
                 placeholder="Your Business Name"
@@ -94,13 +94,12 @@ export default function BusinessSetup() {
             </div>
 
             <div>
-              <Label htmlFor="businessType">Business Type *</Label>
+              <Label htmlFor="businessType">Business Type</Label>
               <Input
                 id="businessType"
                 name="businessType"
                 value={formData.businessType}
                 onChange={handleChange}
-                required
                 placeholder="e.g., Retail, Grocery, Electronics"
               />
             </div>

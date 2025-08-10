@@ -33,7 +33,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/business/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const businessData = insertBusinessSchema.parse({ ...req.body, userId });
+      console.log("Business creation request body:", req.body);
+      
+      const businessData = insertBusinessSchema.parse({ 
+        userId,
+        name: req.body.name,
+        description: req.body.description || null,
+        phone: req.body.phone || null,
+        address: req.body.address || null,
+        pointsPerReferral: 100
+      });
       
       const business = await storage.createBusiness(businessData);
       
