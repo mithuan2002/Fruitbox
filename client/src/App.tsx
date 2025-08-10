@@ -6,7 +6,6 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
 import BusinessDashboard from "@/pages/business-dashboard";
-import CustomerDashboard from "@/pages/customer-dashboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,13 +29,7 @@ function Router() {
       {!isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
-        <>
-          {(user as any)?.role === "business" ? (
-            <Route path="/" component={BusinessDashboard} />
-          ) : (
-            <Route path="/" component={CustomerDashboard} />
-          )}
-        </>
+        <Route path="/" component={BusinessDashboard} />
       )}
       <Route component={NotFound} />
     </Switch>
