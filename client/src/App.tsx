@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import Landing from "@/pages/landing";
 import BusinessDashboard from "@/pages/business-dashboard";
 import CustomerDashboard from "@/pages/customer-dashboard";
+import PhoneAccess from "@/pages/phone-access";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -27,11 +28,12 @@ function Router() {
 
   return (
     <Switch>
+      <Route path="/phone-access" component={PhoneAccess} />
       {!isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
         <>
-          {user?.role === "business" ? (
+          {(user as any)?.role === "business" ? (
             <Route path="/" component={BusinessDashboard} />
           ) : (
             <Route path="/" component={CustomerDashboard} />

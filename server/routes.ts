@@ -10,6 +10,7 @@ import {
   insertOfferSchema,
   insertReferralSchema,
   insertSmsCampaignSchema,
+  phoneAccessSchema,
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -40,7 +41,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.upsertUser({ id: userId, role: "business" });
       
       res.json(business);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating business:", error);
       res.status(400).json({ message: error.message || "Failed to create business profile" });
     }
@@ -173,7 +174,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.upsertUser({ id: userId, role: "customer" });
       
       res.json(customer);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating customer:", error);
       res.status(400).json({ message: error.message || "Failed to create customer profile" });
     }
@@ -323,7 +324,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      const pointsEarned = couponService.calculateReferralPoints(purchaseAmount, business.pointsPerReferral);
+      const pointsEarned = couponService.calculateReferralPoints(purchaseAmount, business.pointsPerReferral || 10);
       
       // Create referral record
       const referral = await storage.createReferral({
@@ -365,6 +366,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Phone-based customer access (no authentication required)
+  app.post('/api/customers/phone-lookup', async (req, res) => {
+    try {
+      const { phone, businessId } = phoneAccessSchema.parse(req.body);
+      
+      const customer = await storage.getCustomerByPhone(phone, businessId);
+      
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found with this phone number" });
+      }
+      
+      res.json(customer);
+    } catch (error: any) {
+      console.error("Error looking up customer:", error);
+      res.status(400).json({ message: error.message || "Failed to lookup customer" });
+    }
+  });
+
   // SMS Campaign routes
   app.post('/api/sms-campaigns', isAuthenticated, async (req: any, res) => {
     try {
@@ -395,7 +414,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const thirtyDaysAgo = new Date();
           thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
           recipients = customers
-            .filter(c => c.phone && new Date(c.createdAt) > thirtyDaysAgo)
+            .filter(c => c.phone && c.createdAt && new Date(c.createdAt) > thirtyDaysAgo)
             .map(c => c.phone!);
           break;
       }

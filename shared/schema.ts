@@ -50,20 +50,26 @@ export const businesses = pgTable("businesses", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Customer profiles
+// Customer profiles (business owners' customers)
 export const customers = pgTable("customers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
+  userId: varchar("user_id").references(() => users.id), // Optional - only if customer creates account
   businessId: varchar("business_id").notNull().references(() => businesses.id),
-  phone: varchar("phone"),
-  totalPoints: integer("total_points").default(0),
-  totalReferrals: integer("total_referrals").default(0),
-  totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).default("0"),
-  tier: varchar("tier").default("Bronze"), // Bronze, Silver, Gold, Platinum
+  phone: varchar("phone").notNull(), // Primary identifier for phone-based access
+  name: varchar("name"), // Optional customer name
+  email: varchar("email"), // Optional email
+  totalPoints: integer("total_points").notNull().default(0),
+  totalReferrals: integer("total_referrals").notNull().default(0),
+  totalEarnings: decimal("total_earnings", { precision: 10, scale: 2 }).notNull().default("0"),
+  tier: varchar("tier").notNull().default("Bronze"), // Bronze, Silver, Gold, Platinum
   referralCode: varchar("referral_code").unique().notNull(),
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => [
+  // Unique constraint: one customer per phone number per business
+  index("customers_phone_business_idx").on(table.phone, table.businessId),
+]);
 
 // Offers created by businesses
 export const offers = pgTable("offers", {
@@ -235,7 +241,23 @@ export const smsCampaignRelations = relations(smsCampaigns, ({ one }) => ({
 
 // Insert schemas
 export const insertBusinessSchema = createInsertSchema(businesses).omit({ id: true, createdAt: true, updatedAt: true });
-export const insertCustomerSchema = createInsertSchema(customers).omit({ id: true, createdAt: true, updatedAt: true, totalPoints: true, totalReferrals: true, totalEarnings: true });
+export const insertCustomerSchema = createInsertSchema(customers).omit({ 
+  id: true, 
+  createdAt: true, 
+  updatedAt: true, 
+  totalPoints: true, 
+  totalReferrals: true, 
+  totalEarnings: true,
+  tier: true,
+  referralCode: true,
+  isActive: true,
+});
+
+// Schema for phone-based customer lookup
+export const phoneAccessSchema = z.object({
+  phone: z.string().min(10, "Phone number must be at least 10 digits"),
+  businessId: z.string().min(1, "Business ID is required"),
+});
 export const insertOfferSchema = createInsertSchema(offers).omit({ id: true, createdAt: true, updatedAt: true });
 export const insertCouponSchema = createInsertSchema(coupons).omit({ id: true, createdAt: true });
 export const insertReferralSchema = createInsertSchema(referrals).omit({ id: true, createdAt: true });
@@ -249,6 +271,7 @@ export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
 export type Business = typeof businesses.$inferSelect;
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
 export type Customer = typeof customers.$inferSelect;
+export type PhoneAccess = z.infer<typeof phoneAccessSchema>;
 export type InsertOffer = z.infer<typeof insertOfferSchema>;
 export type Offer = typeof offers.$inferSelect;
 export type InsertCoupon = z.infer<typeof insertCouponSchema>;

@@ -40,9 +40,10 @@ export interface IStorage {
   // Customer operations
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   getCustomerByUserId(userId: string): Promise<Customer | undefined>;
+  getCustomerByPhone(phone: string, businessId: string): Promise<Customer | undefined>;
   getCustomerByReferralCode(code: string): Promise<Customer | undefined>;
   getCustomersByBusinessId(businessId: string): Promise<Customer[]>;
-  updateCustomer(id: string, updates: Partial<InsertCustomer>): Promise<Customer>;
+  updateCustomer(id: string, updates: Partial<Customer>): Promise<Customer>;
   
   // Offer operations
   createOffer(offer: InsertOffer): Promise<Offer>;
@@ -124,12 +125,22 @@ export class DatabaseStorage implements IStorage {
 
   // Customer operations
   async createCustomer(customer: InsertCustomer): Promise<Customer> {
-    const [newCustomer] = await db.insert(customers).values(customer).returning();
+    // Generate a unique referral code
+    const referralCode = `REF${Math.random().toString(36).substr(2, 8).toUpperCase()}`;
+    const customerData = { ...customer, referralCode };
+    const [newCustomer] = await db.insert(customers).values(customerData).returning();
     return newCustomer;
   }
 
   async getCustomerByUserId(userId: string): Promise<Customer | undefined> {
     const [customer] = await db.select().from(customers).where(eq(customers.userId, userId));
+    return customer;
+  }
+
+  async getCustomerByPhone(phone: string, businessId: string): Promise<Customer | undefined> {
+    const [customer] = await db.select().from(customers).where(
+      and(eq(customers.phone, phone), eq(customers.businessId, businessId))
+    );
     return customer;
   }
 
@@ -142,7 +153,7 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(customers).where(eq(customers.businessId, businessId));
   }
 
-  async updateCustomer(id: string, updates: Partial<InsertCustomer>): Promise<Customer> {
+  async updateCustomer(id: string, updates: Partial<Customer>): Promise<Customer> {
     const [customer] = await db
       .update(customers)
       .set({ ...updates, updatedAt: new Date() })
