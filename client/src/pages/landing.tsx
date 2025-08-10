@@ -48,9 +48,6 @@ export default function Landing() {
             <Button onClick={handleLogin} size="lg" className="bg-primary hover:bg-blue-700">
               Start Free Trial
             </Button>
-            <Button size="lg" variant="outline" className="text-lg" onClick={() => window.location.href = '/check-points'}>
-              Check My Points
-            </Button>
           </div>
         </div>
 
