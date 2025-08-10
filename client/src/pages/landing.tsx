@@ -48,13 +48,10 @@ export default function Landing() {
             <Button onClick={handleLogin} size="lg" className="bg-primary hover:bg-blue-700">
               Start Free Trial
             </Button>
-            <Button variant="outline" size="lg" onClick={() => window.location.href = '/phone-access'}>
-              Check My Rewards
+            <Button variant="outline" size="lg">
+              Watch Demo
             </Button>
           </div>
-          <p className="text-sm text-gray-500 mt-4">
-            Already have a referral code? Check your points and rewards without creating an account.
-          </p>
         </div>
 
         {/* Features Grid */}

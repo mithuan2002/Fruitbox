@@ -10,7 +10,7 @@ import {
   insertOfferSchema,
   insertReferralSchema,
   insertSmsCampaignSchema,
-  phoneAccessSchema,
+
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -363,24 +363,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error tracking referral:", error);
       res.status(500).json({ message: "Failed to track referral" });
-    }
-  });
-
-  // Phone-based customer access (no authentication required)
-  app.post('/api/customers/phone-lookup', async (req, res) => {
-    try {
-      const { phone, businessId } = phoneAccessSchema.parse(req.body);
-      
-      const customer = await storage.getCustomerByPhone(phone, businessId);
-      
-      if (!customer) {
-        return res.status(404).json({ message: "Customer not found with this phone number" });
-      }
-      
-      res.json(customer);
-    } catch (error: any) {
-      console.error("Error looking up customer:", error);
-      res.status(400).json({ message: error.message || "Failed to lookup customer" });
     }
   });
 

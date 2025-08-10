@@ -40,7 +40,6 @@ export interface IStorage {
   // Customer operations
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   getCustomerByUserId(userId: string): Promise<Customer | undefined>;
-  getCustomerByPhone(phone: string, businessId: string): Promise<Customer | undefined>;
   getCustomerByReferralCode(code: string): Promise<Customer | undefined>;
   getCustomersByBusinessId(businessId: string): Promise<Customer[]>;
   updateCustomer(id: string, updates: Partial<Customer>): Promise<Customer>;
@@ -137,12 +136,7 @@ export class DatabaseStorage implements IStorage {
     return customer;
   }
 
-  async getCustomerByPhone(phone: string, businessId: string): Promise<Customer | undefined> {
-    const [customer] = await db.select().from(customers).where(
-      and(eq(customers.phone, phone), eq(customers.businessId, businessId))
-    );
-    return customer;
-  }
+
 
   async getCustomerByReferralCode(code: string): Promise<Customer | undefined> {
     const [customer] = await db.select().from(customers).where(eq(customers.referralCode, code));

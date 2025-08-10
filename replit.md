@@ -1,6 +1,6 @@
 # Overview
 
-This is a referral management system called "Fruitbox" designed for offline retail businesses. The platform allows businesses to create reward programs where customers earn points for referring new customers, which can then be redeemed for coupons and discounts. The system includes SMS campaign capabilities, comprehensive dashboards for both business owners and customers, and automated coupon distribution.
+This is a referral management system called "Fruitbox" designed for offline retail businesses. The platform allows businesses to create reward programs where customers (who have accounts) earn points for referring new customers, which can then be redeemed for coupons and discounts. The system includes SMS campaign capabilities, comprehensive dashboards for both business owners and customers, and automated coupon distribution. All participants need to create accounts for tracking and rewards.
 
 # User Preferences
 
