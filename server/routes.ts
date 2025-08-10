@@ -309,60 +309,183 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Referral tracking routes
-  app.post('/api/referrals/track', async (req, res) => {
+  // SMS-based customer tracking and management
+  app.post('/api/sms/track-purchase', async (req, res) => {
     try {
-      const { referralCode, purchaseAmount, referredPhone, referredEmail } = req.body;
+      const { phone, businessId, purchaseAmount, referralCode } = req.body;
       
-      const referrer = await storage.getCustomerByReferralCode(referralCode);
-      if (!referrer) {
-        return res.status(404).json({ message: "Invalid referral code" });
-      }
-      
-      const business = await storage.getBusinessByUserId(referrer.businessId);
+      const business = await storage.getBusinessById(businessId);
       if (!business) {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      const pointsEarned = couponService.calculateReferralPoints(purchaseAmount, business.pointsPerReferral || 10);
+      // Get or create customer by phone
+      let customer = await storage.getCustomerByPhone(phone);
+      if (!customer) {
+        // Create SMS-only customer
+        const customerReferralCode = couponService.generateReferralCode(phone);
+        customer = await storage.createSmsCustomer({
+          phone,
+          businessId,
+          referralCode: customerReferralCode,
+        });
+      }
       
-      // Create referral record
-      const referral = await storage.createReferral({
-        referrerId: referrer.id,
-        businessId: business.id,
-        referralCode,
-        status: "completed",
-        purchaseAmount: purchaseAmount.toString(),
-        pointsEarned,
-        referredPhone,
-        referredEmail,
-        completedAt: new Date(),
-      });
+      let pointsEarned = 0;
+      let referralBonus = 0;
       
-      // Update referrer points and stats
-      const newTotalPoints = referrer.totalPoints + pointsEarned;
-      const newTier = couponService.calculateCustomerTier(newTotalPoints);
+      // Check if this was a referral purchase
+      if (referralCode) {
+        const referrer = await storage.getCustomerByReferralCode(referralCode);
+        if (referrer && referrer.businessId === businessId) {
+          referralBonus = couponService.calculateReferralPoints(purchaseAmount, business.pointsPerReferral || 10);
+          
+          // Create referral record
+          await storage.createReferral({
+            referrerId: referrer.id,
+            businessId,
+            referralCode,
+            status: "completed",
+            purchaseAmount: purchaseAmount.toString(),
+            pointsEarned: referralBonus,
+            referredPhone: phone,
+            completedAt: new Date(),
+          });
+          
+          // Update referrer points
+          const newReferrerPoints = referrer.totalPoints + referralBonus;
+          await storage.updateCustomer(referrer.id, {
+            totalPoints: newReferrerPoints,
+            totalReferrals: referrer.totalReferrals + 1,
+            totalEarnings: (parseFloat(referrer.totalEarnings) + purchaseAmount).toString(),
+            tier: couponService.calculateCustomerTier(newReferrerPoints),
+          });
+          
+          // Record referrer transaction
+          await storage.createPointTransaction({
+            customerId: referrer.id,
+            type: "earned",
+            points: referralBonus,
+            description: `Referral purchase by ${phone}`,
+          });
+          
+          // Send SMS to referrer about earned points
+          await smsService.sendPointsEarned(referrer.phone!, referralBonus, newReferrerPoints);
+        }
+      }
       
-      await storage.updateCustomer(referrer.id, {
+      // Award points to purchaser (base points for purchase)
+      const basePoints = Math.floor(purchaseAmount * 0.1); // 10% of purchase as points
+      pointsEarned = basePoints;
+      
+      // Update customer points
+      const newTotalPoints = customer.totalPoints + pointsEarned;
+      await storage.updateCustomer(customer.id, {
         totalPoints: newTotalPoints,
-        totalReferrals: referrer.totalReferrals + 1,
-        totalEarnings: (parseFloat(referrer.totalEarnings) + purchaseAmount).toString(),
-        tier: newTier,
+        totalEarnings: (parseFloat(customer.totalEarnings) + purchaseAmount).toString(),
+        tier: couponService.calculateCustomerTier(newTotalPoints),
       });
       
-      // Record point transaction
+      // Record transaction
       await storage.createPointTransaction({
-        customerId: referrer.id,
+        customerId: customer.id,
         type: "earned",
         points: pointsEarned,
-        description: `Referral purchase by ${referredPhone || referredEmail}`,
-        referralId: referral.id,
+        description: `Purchase of $${purchaseAmount}`,
       });
       
-      res.json({ message: "Referral tracked successfully", pointsEarned });
+      // Send SMS with points summary and available offers
+      await smsService.sendPurchaseConfirmation(phone, pointsEarned, newTotalPoints, customer.referralCode);
+      
+      res.json({ 
+        message: "Purchase tracked successfully", 
+        pointsEarned,
+        referralBonus,
+        totalPoints: newTotalPoints,
+        customerReferralCode: customer.referralCode
+      });
     } catch (error) {
-      console.error("Error tracking referral:", error);
-      res.status(500).json({ message: "Failed to track referral" });
+      console.error("Error tracking purchase:", error);
+      res.status(500).json({ message: "Failed to track purchase" });
+    }
+  });
+
+  // SMS-based offer redemption
+  app.post('/api/sms/redeem-offer', async (req, res) => {
+    try {
+      const { phone, offerCode } = req.body;
+      
+      const customer = await storage.getCustomerByPhone(phone);
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+      
+      const offer = await storage.getOfferByCode(offerCode);
+      if (!offer) {
+        return res.status(404).json({ message: "Invalid offer code" });
+      }
+      
+      if (customer.totalPoints < offer.pointsRequired) {
+        await smsService.sendInsufficientPoints(phone, customer.totalPoints, offer.pointsRequired);
+        return res.status(400).json({ message: "Insufficient points" });
+      }
+      
+      // Generate coupon
+      const couponCode = couponService.generateCouponCode("SAVE");
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 30);
+      
+      const coupon = await storage.createCoupon({
+        code: couponCode,
+        offerId: offer.id,
+        customerId: customer.id,
+        expiresAt,
+      });
+      
+      // Deduct points
+      const newTotalPoints = customer.totalPoints - offer.pointsRequired;
+      await storage.updateCustomer(customer.id, {
+        totalPoints: newTotalPoints,
+      });
+      
+      // Record transaction
+      await storage.createPointTransaction({
+        customerId: customer.id,
+        type: "redeemed",
+        points: -offer.pointsRequired,
+        description: `Redeemed ${offer.title}`,
+        couponId: coupon.id,
+      });
+      
+      // Send SMS with coupon code
+      await smsService.sendCouponCode(phone, couponCode, offer.title);
+      
+      res.json({ coupon, message: "Offer redeemed successfully!" });
+    } catch (error) {
+      console.error("Error redeeming offer:", error);
+      res.status(500).json({ message: "Failed to redeem offer" });
+    }
+  });
+
+  // Check points via SMS
+  app.post('/api/sms/check-points', async (req, res) => {
+    try {
+      const { phone } = req.body;
+      
+      const customer = await storage.getCustomerByPhone(phone);
+      if (!customer) {
+        return res.status(404).json({ message: "Customer not found" });
+      }
+      
+      const business = await storage.getBusinessById(customer.businessId);
+      const offers = await storage.getAvailableOffers(customer.businessId, customer.totalPoints);
+      
+      await smsService.sendPointsBalance(phone, customer.totalPoints, customer.referralCode, offers);
+      
+      res.json({ message: "Points balance sent via SMS" });
+    } catch (error) {
+      console.error("Error checking points:", error);
+      res.status(500).json({ message: "Failed to check points" });
     }
   });
 

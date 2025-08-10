@@ -31,46 +31,51 @@ export interface IStorage {
   // User operations (mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
-  
+
   // Business operations
   createBusiness(business: InsertBusiness): Promise<Business>;
   getBusinessByUserId(userId: string): Promise<Business | undefined>;
+  getBusinessById(businessId: string): Promise<Business | null>;
   updateBusiness(id: string, updates: Partial<InsertBusiness>): Promise<Business>;
-  
+
   // Customer operations
   createCustomer(customer: InsertCustomer): Promise<Customer>;
+  createSmsCustomer(data: { phone: string; businessId: string; referralCode: string }): Promise<Customer>;
   getCustomerByUserId(userId: string): Promise<Customer | undefined>;
+  getCustomerByPhone(phone: string): Promise<Customer | null>;
   getCustomerByReferralCode(code: string): Promise<Customer | undefined>;
   getCustomersByBusinessId(businessId: string): Promise<Customer[]>;
   updateCustomer(id: string, updates: Partial<Customer>): Promise<Customer>;
-  
+
   // Offer operations
   createOffer(offer: InsertOffer): Promise<Offer>;
   getOffersByBusinessId(businessId: string): Promise<Offer[]>;
   getOfferById(id: string): Promise<Offer | undefined>;
+  getOfferByCode(offerCode: string): Promise<Offer | null>;
+  getAvailableOffers(businessId: string, customerPoints: number): Promise<Offer[]>;
   updateOffer(id: string, updates: Partial<InsertOffer>): Promise<Offer>;
-  
+
   // Coupon operations
   createCoupon(coupon: InsertCoupon): Promise<Coupon>;
   getCouponByCode(code: string): Promise<Coupon | undefined>;
   getCouponsByCustomerId(customerId: string): Promise<Coupon[]>;
   updateCoupon(id: string, updates: Partial<InsertCoupon>): Promise<Coupon>;
-  
+
   // Referral operations
   createReferral(referral: InsertReferral): Promise<Referral>;
   getReferralsByReferrerId(referrerId: string): Promise<Referral[]>;
   getReferralsByBusinessId(businessId: string): Promise<Referral[]>;
   updateReferral(id: string, updates: Partial<InsertReferral>): Promise<Referral>;
-  
+
   // Point transaction operations
   createPointTransaction(transaction: InsertPointTransaction): Promise<PointTransaction>;
   getPointTransactionsByCustomerId(customerId: string): Promise<PointTransaction[]>;
-  
+
   // SMS campaign operations
   createSmsCampaign(campaign: InsertSmsCampaign): Promise<SmsCampaign>;
   getSmsCampaignsByBusinessId(businessId: string): Promise<SmsCampaign[]>;
   updateSmsCampaign(id: string, updates: Partial<InsertSmsCampaign>): Promise<SmsCampaign>;
-  
+
   // Analytics operations
   getBusinessStats(businessId: string): Promise<{
     totalReferrals: number;
@@ -113,6 +118,11 @@ export class DatabaseStorage implements IStorage {
     return business;
   }
 
+  async getBusinessById(businessId: string): Promise<Business | null> {
+    const [business] = await db.select().from(businesses).where(eq(businesses.id, businessId));
+    return business || null;
+  }
+
   async updateBusiness(id: string, updates: Partial<InsertBusiness>): Promise<Business> {
     const [business] = await db
       .update(businesses)
@@ -131,11 +141,32 @@ export class DatabaseStorage implements IStorage {
     return newCustomer;
   }
 
+  async createSmsCustomer(data: { phone: string; businessId: string; referralCode: string }): Promise<Customer> {
+    // Create a temporary user ID for SMS-only customers
+    const tempUserId = `sms_${data.phone.replace(/\D/g, '')}_${Date.now()}`;
+
+    const [newCustomer] = await db.insert(customers).values({
+      userId: tempUserId,
+      businessId: data.businessId,
+      phone: data.phone,
+      referralCode: data.referralCode,
+      totalPoints: 0,
+      totalReferrals: 0,
+      totalEarnings: "0",
+      tier: "Bronze",
+    }).returning();
+    return newCustomer;
+  }
+
   async getCustomerByUserId(userId: string): Promise<Customer | undefined> {
     const [customer] = await db.select().from(customers).where(eq(customers.userId, userId));
     return customer;
   }
 
+  async getCustomerByPhone(phone: string): Promise<Customer | null> {
+    const [customer] = await db.select().from(customers).where(eq(customers.phone, phone));
+    return customer || null;
+  }
 
 
   async getCustomerByReferralCode(code: string): Promise<Customer | undefined> {
@@ -169,6 +200,21 @@ export class DatabaseStorage implements IStorage {
   async getOfferById(id: string): Promise<Offer | undefined> {
     const [offer] = await db.select().from(offers).where(eq(offers.id, id));
     return offer;
+  }
+
+  async getOfferByCode(offerCode: string): Promise<Offer | null> {
+    // For now, use offer ID as code. In production, you might want a separate code field
+    const [offer] = await db.select().from(offers).where(eq(offers.id, offerCode));
+    return offer || null;
+  }
+
+  async getAvailableOffers(businessId: string, customerPoints: number): Promise<Offer[]> {
+    return await db.select().from(offers)
+      .where(and(
+        eq(offers.businessId, businessId),
+        eq(offers.isActive, true)
+      ))
+      .orderBy(offers.pointsRequired);
   }
 
   async updateOffer(id: string, updates: Partial<InsertOffer>): Promise<Offer> {
@@ -283,7 +329,7 @@ export class DatabaseStorage implements IStorage {
       .from(referrals)
       .where(and(eq(referrals.businessId, businessId), eq(referrals.status, "completed")));
 
-    const conversionRate = totalReferrals.count > 0 ? 
+    const conversionRate = totalReferrals.count > 0 ?
       ((completedReferrals.count / totalReferrals.count) * 100).toFixed(1) : "0.0";
 
     return {
